@@ -1,4 +1,4 @@
-```yaml
+
 name: Android APK
 
 on:
@@ -30,7 +30,7 @@ jobs:
             build-essential ccache \
             libffi-dev libssl-dev \
             autoconf automake libtool pkg-config \
-            zlib1g-dev
+            zlib1g-dev wget
 
       - name: Installer Android SDK et NDK
         run: |
@@ -89,4 +89,3 @@ jobs:
           path: bin/*.apk
           if-no-files-found: error
           retention-days: 14
-```
