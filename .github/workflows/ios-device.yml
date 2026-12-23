@@ -1,0 +1,61 @@
+name: iOS (appareil, compilation non signée)
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "app/**"
+      - ".github/workflows/ios-device.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 120
+
+    steps:
+      - name: Récupérer le dépôt
+        uses: actions/checkout@v4
+
+      - name: Installer les dépendances système
+        run: |
+          brew update
+          brew install autoconf automake libtool pkg-config
+
+      - name: Préparer Python et kivy-ios
+        run: |
+          python3 -m venv .venv
+          source .venv/bin/activate
+          python -m pip install --upgrade pip setuptools wheel
+          python -m pip install kivy-ios
+
+      - name: Compiler les bibliothèques Kivy pour iOS
+        run: |
+          source .venv/bin/activate
+          toolchain build kivy
+
+      - name: Générer le projet Xcode
+        run: |
+          source .venv/bin/activate
+          toolchain create MonApplication "$GITHUB_WORKSPACE/app"
+
+      - name: Compiler pour iPhone (sans signature)
+        run: |
+          xcodebuild \
+            -project MonApplication-ios/MonApplication.xcodeproj \
+            -scheme MonApplication \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -configuration Release \
+            -derivedDataPath "$GITHUB_WORKSPACE/ios-build" \
+            CODE_SIGNING_ALLOWED=NO
+
+      - name: Publier l'application iOS non signée
+        uses: actions/upload-artifact@v4
+        with:
+          name: application-ios-non-signee
+          path: ios-build/Build/Products/Release-iphoneos/*.app
+          if-no-files-found: error
+          retention-days: 14
