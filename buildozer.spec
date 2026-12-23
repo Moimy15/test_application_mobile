@@ -1,3 +1,4 @@
+
 [app]
 
 title = Mon Application
@@ -15,16 +16,14 @@ requirements = python3,kivy
 orientation = portrait
 fullscreen = 0
 
-# Permissions Android : ajoute uniquement celles dont ton application a besoin.
-# android.permissions = INTERNET
-
 android.archs = arm64-v8a
 android.api = 35
 android.ndk = 28c
 android.accept_sdk_license = True
 
-# Le workflow GitHub configure automatiquement les chemins du SDK/NDK
-# et désactive leur mise à jour automatique pour conserver les versions stables.
+android.sdk_path =
+android.ndk_path =
+android.skip_update = True
 
 [buildozer]
 
