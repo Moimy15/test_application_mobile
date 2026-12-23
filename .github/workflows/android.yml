@@ -18,7 +18,7 @@ jobs:
 
     steps:
       - name: Récupérer le dépôt
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Installer les dépendances système
         run: |
@@ -31,12 +31,38 @@ jobs:
             autoconf automake libtool pkg-config \
             zlib1g-dev
 
-      - name: Préparer Python
+      - name: Installer Android SDK et NDK
+        uses: android-actions/setup-android@v3
+
+      - name: Installer les composants Android stables
+        run: |
+          yes | sdkmanager --sdk_root="$ANDROID_HOME" --licenses
+          sdkmanager --sdk_root="$ANDROID_HOME" --install \
+            "platform-tools" \
+            "platforms;android-35" \
+            "build-tools;35.0.0" \
+            "ndk;28.2.13676358"
+
+          # Buildozer cherche sdkmanager dans l'ancien chemin tools/bin.
+          mkdir -p "$ANDROID_HOME/tools/bin"
+          ln -sf "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
+            "$ANDROID_HOME/tools/bin/sdkmanager"
+
+      - name: Préparer Python et Buildozer
         run: |
           python3 -m venv .venv
           . .venv/bin/activate
           python -m pip install --upgrade pip setuptools wheel
           python -m pip install buildozer cython==0.29.34
+
+      - name: Configurer Buildozer avec le SDK stable
+        run: |
+          cat >> buildozer.spec <<EOF
+
+          android.sdk_path = ${ANDROID_HOME}
+          android.ndk_path = ${ANDROID_HOME}/ndk/28.2.13676358
+          android.skip_update = True
+          EOF
 
       - name: Compiler l'APK
         run: |
@@ -44,7 +70,7 @@ jobs:
           buildozer -v android debug
 
       - name: Publier l'APK
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: application-android-apk
           path: bin/*.apk

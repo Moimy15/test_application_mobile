@@ -18,11 +18,13 @@ fullscreen = 0
 # Permissions Android : ajoute uniquement celles dont ton application a besoin.
 # android.permissions = INTERNET
 
-# Architecture Android courante pour les téléphones récents.
 android.archs = arm64-v8a
-
-# Les workflows GitHub exécutent la compilation.
+android.api = 35
+android.ndk = 28c
 android.accept_sdk_license = True
+
+# Le workflow GitHub configure automatiquement les chemins du SDK/NDK
+# et désactive leur mise à jour automatique pour conserver les versions stables.
 
 [buildozer]
 
